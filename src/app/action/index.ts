@@ -1,24 +1,41 @@
 "use server";
 
-import { signIn } from "@/auth"; // Import từ file auth.ts cấu hình gốc của bạn
-import { AuthError } from "next-auth";
+import { sendRequest } from "@/utils/api";
+import { loginApi } from "@/utils/constants";
+import { CustomAuthError } from "@/utils/errors";
 
 export async function authenticate(values: any) {
   try {
-    const { identifier, password } = values;
+    const { email, password } = values;
 
-    // Gọi hàm signIn của Server (Auth.js V5)
-    await signIn("credentials", {
-      identifier,
-      password,
-      redirect: false, // Ngăn không cho tự động redirect lỗi
+    const loginRequest = await sendRequest<IBackendRes<ILogin>>({
+      method: "POST",
+      url: loginApi,
+      body: {
+        email,
+        password,
+      },
     });
 
-    return { success: true };
+    let responseMessage = loginRequest?.message || "Lỗi không xác định";
+    if (Array.isArray(responseMessage)) {
+      responseMessage = responseMessage.join(", ");
+    }
+
+    if (!loginRequest?.data?.accessToken?.id) {
+      throw new CustomAuthError(responseMessage);
+    }
+
+    return {
+      success: true,
+      message: responseMessage,
+      data: loginRequest.data,
+    };
   } catch (error) {
-    if (error instanceof AuthError) {
+    if (error instanceof Error) {
       return { error: error.message };
     }
-    throw error;
+
+    return { error: "Đăng nhập thất bại" };
   }
 }

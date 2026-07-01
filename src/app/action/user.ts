@@ -1,4 +1,4 @@
-"user sever";
+"use server";
 
 import { sendRequest } from "@/utils/api";
 import { userPath } from "@/utils/constants";
@@ -10,11 +10,11 @@ export async function listUser(data: {
   code?: string;
   email?: string;
   username?: string;
-  status: string;
+  status?: string;
   roleCode?: string;
 }) {
   try {
-    let user;
+    let listUser;
     const listUserRequest = await sendRequest<
       IBackendRes<IModelPaginate<IUser>>
     >({
@@ -27,16 +27,16 @@ export async function listUser(data: {
     let responseMessage = listUserRequest?.message || "Lỗi không xác định";
     console.log("type of responseMessage: ", typeof responseMessage);
     if (listUserRequest?.data) {
-      user = listUserRequest.data;
+      listUser = listUserRequest;
     }
     if (Array.isArray(responseMessage)) {
       responseMessage = responseMessage.join(", ");
     }
-    if (!user) {
+    if (!listUser) {
       throw new CustomAuthError(responseMessage);
     }
 
-    return user;
+    return listUser;
   } catch (error: any) {
     return { error: error?.message };
   }

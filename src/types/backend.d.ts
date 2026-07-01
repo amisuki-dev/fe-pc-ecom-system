@@ -35,15 +35,89 @@ declare global {
     displayName: string;
   }
 
+  interface IRole {
+    name: string;
+    code: string;
+  }
+
+  interface IAccessToken {
+    id: string;
+    ttl: number;
+    created: string;
+    expired: number;
+  }
+
   interface ILogin {
+    createdAt: string;
+    updatedAt: string;
+    name: string;
+    code: string;
     email: string;
-    username: string;
-    displayName: string;
-    tokenInfo: {
-      token: string;
-      ttl: string;
-      created: string;
-      exp: number;
-    };
+    description: string | null;
+    more: Record<string, unknown>;
+    role: IRole;
+    accessToken: IAccessToken;
+  }
+
+  interface ICreatedBy {
+    id: string;
+    name: string;
+    code: string;
+    email: string;
+  }
+
+  interface ITicketType {
+    id: string;
+    name: string;
+    code: string;
+  }
+
+  interface ITicket {
+    id: string;
+    name: string;
+    code: string;
+    quantity: number;
+    status: number;
+    type: number;
+    timezone: string;
+    email: string;
+    description: string;
+    nation: string | null;
+    createdBy: ICreatedBy;
+    createdAt: string;
+    ticketType: ITicketType;
+    updatedAt: string;
+  }
+
+  interface IPlatform {
+    id: string;
+    name: string;
+    code: string;
+  }
+
+  interface IProvider {
+    id: string;
+    name: string;
+    code: string;
+  }
+
+  interface IAdAccount {
+    id: string;
+    code: string;
+    name: string;
+    status: number;
+    type: number;
+    accountId: string;
+    bmId: string;
+    email: string;
+    timezone: string;
+    channelType: string;
+    returnTime: string;
+    pixelId: string;
+    pixelName: string;
+    platform: IPlatform;
+    provider: IProvider;
+    createdAt: string;
+    updatedAt: string;
   }
 }

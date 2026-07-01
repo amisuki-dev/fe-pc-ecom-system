@@ -1,4 +1,10 @@
 import queryString from "query-string";
+import { ACCESS_TOKEN_STORAGE_KEY } from "./constants";
+
+const getClientAccessToken = () => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
+};
 
 export const sendRequest = async <T>(props: IRequest) => {
   //type
@@ -11,10 +17,18 @@ export const sendRequest = async <T>(props: IRequest) => {
     headers = {},
     nextOption = {},
   } = props;
+  const requestHeaders = new Headers({
+    "content-type": "application/json",
+    ...headers,
+  });
+  const accessToken = getClientAccessToken();
+  if (accessToken && !requestHeaders.has("Authorization")) {
+    requestHeaders.set("Authorization", `Bearer ${accessToken}`);
+  }
+
   const options: any = {
     method: method,
-    // by default setting the content-type to be json type
-    headers: new Headers({ "content-type": "application/json", ...headers }),
+    headers: requestHeaders,
     body: body ? JSON.stringify(body) : null,
     ...nextOption,
   };
@@ -51,10 +65,15 @@ export const sendRequestFile = async <T>(props: IRequest) => {
     headers = {},
     nextOption = {},
   } = props;
+  const requestHeaders = new Headers({ ...headers });
+  const accessToken = getClientAccessToken();
+  if (accessToken && !requestHeaders.has("Authorization")) {
+    requestHeaders.set("Authorization", `Bearer ${accessToken}`);
+  }
+
   const options: any = {
     method: method,
-    // by default setting the content-type to be json type
-    headers: new Headers({ ...headers }),
+    headers: requestHeaders,
     body: body ? body : null,
     ...nextOption,
   };

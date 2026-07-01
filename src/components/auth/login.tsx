@@ -2,38 +2,30 @@
 import { Button, Col, Divider, Form, Input, Row, message } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { authenticate } from "@/app/action";
+import { ACCESS_TOKEN_STORAGE_KEY } from "@/utils/constants";
 
 const Login = () => {
-  // const onFinish = async (values: any) => {
-  //   console.log("value", values);
-  //   const { identifier, password } = values;
-  //   //trigger signin
-  //   const signInRequest = await signIn("credentials", {
-  //     identifier,
-  //     password,
-  //     redirectTo: "/dashboard",
-  //   });
-  //   console.log("sign in function", signInRequest);
-
   const router = useRouter();
 
   const onFinish = async (values: unknown) => {
     console.log("value input: ", values);
 
-    // Gọi qua Server Action thay vì gọi signIn trực tiếp ở Client
     const res = await authenticate(values);
 
     console.log("check response from action: ", res);
 
     if (res?.error) {
-      // Hiển thị lỗi nếu login thất bại giống phút [00:44:15]
       message.error(res.error);
     } else {
+      const accessToken = res?.data?.accessToken?.id;
+      if (accessToken) {
+        localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, accessToken);
+      }
+
       message.success("Đăng nhập thành công!");
-      router.push("/dashboard "); // Điều hướng thủ công bằng router của Next.js
+      router.push("/dashboard");
     }
   };
 
@@ -56,16 +48,16 @@ const Login = () => {
             layout="vertical"
           >
             <Form.Item
-              label="Tài khoản"
-              name="identifier"
+              label="Email"
+              name="email"
               rules={[
                 {
                   required: true,
-                  message: "Vui lòng nhập thông tin tài khoản hoặc email",
+                  message: "Vui lòng nhập email",
                 },
               ]}
             >
-              <Input placeholder="Tài khoản hoặc email" />
+              <Input placeholder="Email" />
             </Form.Item>
 
             <Form.Item
